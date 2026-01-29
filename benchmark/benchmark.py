@@ -500,9 +500,12 @@ class ModelBenchmark:
             prompts, refs = task_.generate_prompts(num_examples=est_requests)
 
         elif scenario in ["batch", "single"]:
-            prompts, refs = task_.generate_prompts(num_examples=samples or 0)
+            if task == "long_context_qa":
+                prompts, refs, lengths, crs = task_.generate_prompts(num_examples=samples or 0)
+            else:
+                prompts, refs = task_.generate_prompts(num_examples=samples or 0)
         elif scenario == "long_context":
-            prompts, refs, lengths, crs = task_.generate_prompts(num_samples_per_level=samples or 0)
+            prompts, refs, lengths, crs = task_.generate_prompts(num_examples=samples or 0)
 
 
         # ─────────────────────────────────────────────────────────────
@@ -621,8 +624,8 @@ class ModelBenchmark:
                     "generation_time": gen_time,
                 })
 
-            lines_now = scrape_metrics()
-            metrics = summarize_metrics_since(lines_now, base=baseline)
+        lines_now = scrape_metrics()
+        metrics = summarize_metrics_since(lines_now, base=baseline)
 
         # 8) stop monitor
         stop_evt.set()
