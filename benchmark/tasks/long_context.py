@@ -10,7 +10,7 @@ class LongContextQATask:
     Given the “slinusc/ContextStretchQA” dataset, this Task lets you sample
     a specified number of examples from each context_range bucket
     ("3k", "4k", "8k", "16k", "32k"). The generate_prompts(...) method takes
-      - num_samples_per_level: how many examples to return from each bucket
+      - num_examples: how many examples to return from each bucket
     and returns a dict mapping each range to its (prompts, references) pair:
 
         {
@@ -52,11 +52,11 @@ class LongContextQATask:
 
     def generate_prompts(
         self,
-        num_samples_per_level: int
+        num_examples: int
     ) -> Tuple[List[str], List[str], List[int], List[str]]:
         """
         For each context_range level ("3k", "4k", "8k", "16k", "32k"),
-        sample exactly `num_samples_per_level` examples (without replacement).
+        sample exactly `num_examples` examples (without replacement).
 
         Returns four parallel lists:
         - prompts:    concatenation of prompts from each range
@@ -72,13 +72,13 @@ class LongContextQATask:
         crs: List[str] = []
 
         for cr, examples in self.by_range.items():
-            if len(examples) < num_samples_per_level:
+            if len(examples) < num_examples:
                 raise ValueError(
                     f"Not enough examples in context_range='{cr}'. "
-                    f"Requested {num_samples_per_level}, but only {len(examples)} available."
+                    f"Requested {num_examples}, but only {len(examples)} available."
                 )
 
-            sampled = random.sample(examples, num_samples_per_level)
+            sampled = random.sample(examples, num_examples)
 
             for ex in sampled:
                 prompts.append(self._build_prompt(ex))
@@ -184,7 +184,7 @@ class LongContextQATask:
 # Example usage:
 if __name__ == "__main__":
     task = LongContextQATask()
-    batches = task.generate_prompts(num_samples_per_level=100)
+    batches = task.generate_prompts(num_examples=100)
     for cr, (prompts, refs) in batches.items():
         print(f"Context Range {cr}: {len(prompts)} prompts, {len(refs)} references")
         print(f"First prompt (truncated):\n{prompts[0][:200]}...\n")
